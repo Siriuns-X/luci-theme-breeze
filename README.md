@@ -1,5 +1,7 @@
 # luci-theme-breeze
 
+[![CI](https://github.com/Siriuns-X/luci-theme-breeze/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/Siriuns-X/luci-theme-breeze/actions/workflows/build.yml)
+
 A LuCI theme for **OpenWrt 25.12** in the style of KDE Plasma's **Breeze Dark** and **Breeze**.
 
 ![Breeze Dark](docs/screenshot-dark.png)
