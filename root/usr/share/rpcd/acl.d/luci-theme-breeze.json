@@ -1,0 +1,13 @@
+{
+	"luci-theme-breeze": {
+		"read": {
+			"uci": [ "luci" ]
+		},
+		"write": {
+			"ubus": {
+				"uci": [ "set", "delete", "commit" ]
+			},
+			"uci": [ "luci" ]
+		}
+	}
+}

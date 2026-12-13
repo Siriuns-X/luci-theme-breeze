@@ -1,0 +1,124 @@
+{#
+ LuCI Breeze Theme
+ Based on the LuCI Bootstrap theme header (openwrt-25.12):
+   Copyright 2008 Steven Barth <steven@midlink.org>
+   Copyright 2012 David Menting <david@nut-bolt.nl>
+   Copyright 2008-2022 Jo-Philipp Wich <jo@mein.io>
+ Modifications Copyright 2026 Siriuns
+ Licensed to the public under the Apache License 2.0.
+
+ No literal UI text in this file: every visible string goes through _()
+ and uses msgids that luci-base already translates.
+-#}
+
+{%
+	import { getuid, getspnam } from 'luci.core';
+	import { cursor } from 'uci';
+
+	const boardinfo = ubus.call('system', 'board') ?? {};
+	const darkpref = (theme == 'breeze-dark' ? 'true' : (theme == 'breeze-light' ? 'false' : null));
+
+	/* optional accent colour, luci.main.breeze_accent = '#rrggbb' */
+	let accent = cursor().get('luci', 'main', 'breeze_accent');
+	let accent_rgb = null, accent_on = null;
+
+	if (type(accent) == 'string' && match(accent, /^#[0-9a-fA-F]{6}$/)) {
+		const r = hex(substr(accent, 1, 2)), g = hex(substr(accent, 3, 2)), b = hex(substr(accent, 5, 2));
+
+		accent = lc(accent);
+		accent_rgb = `${r}, ${g}, ${b}`;
+		accent_on = (0.2126 * r + 0.7152 * g + 0.0722 * b > 160) ? '#232629' : '#fcfcfc';
+	}
+	else {
+		accent = null;
+	}
+
+	http.prepare_content('text/html; charset=UTF-8');
+-%}
+
+<!DOCTYPE html>
+<html lang="{{ dispatcher.lang }}" {{ darkpref ? `data-darkmode="${darkpref}"` : '' }}>
+	<head>
+		<meta charset="utf-8">
+		<title>{{ striptags(`${boardinfo.hostname ?? '?'}${node?.title ? ` | ${_(node.title)}` : ''}`) }}</title>
+		{% if (!darkpref): %}
+			<script>
+				var mediaQuery = window.matchMedia('(prefers-color-scheme: dark)'),
+				    rootElement = document.querySelector(':root'),
+				    setDarkMode = function(match) { rootElement.setAttribute('data-darkmode', match.matches) };
+
+				mediaQuery.addEventListener('change', setDarkMode);
+				setDarkMode(mediaQuery);
+			</script>
+		{% endif %}
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<meta name="darkreader-lock">
+		<meta name="theme-color" content="{{ darkpref == 'false' ? '#dee0e2' : '#2a2e32' }}">
+		<link rel="stylesheet" href="{{ media }}/cascade.css">
+		<link rel="stylesheet" href="{{ media }}/breeze.css">
+		{% if (accent_rgb): %}
+		<style>:root { --bz-hl-rgb: {{ accent_rgb }}; --bz-on-hl: {{ accent_on }}; --bz-link: {{ accent }}; }</style>
+		{% endif %}
+		<link rel="stylesheet" media="only screen and (max-device-width: 854px)" href="{{ media }}/mobile.css" />
+		<link rel="icon" href="{{ media }}/logo_48.png" sizes="48x48">
+		<link rel="icon" href="{{ media }}/logo.svg" sizes="any">
+		{% if (node?.css): %}
+		<link rel="stylesheet" href="{{ resource }}/{{ node.css }}">
+		{% endif %}
+		{% if (css): %}
+		<style title="text/css">{{ css }}</style>
+		{% endif %}
+		<script src="{{ dispatcher.build_url('admin/translations', dispatcher.lang) }}"></script>
+		<script src="{{ resource }}/cbi.js"></script>
+	</head>
+
+	<body class="lang_{{ dispatcher.lang }} {{ entityencode(striptags(node?.title ?? ''), true) }}" data-page="{{ entityencode(join('-', ctx.request_path), true) }}">
+		{% if (!blank_page): %}
+		<header id="bz-header">
+			<button id="bz-menu-toggle" class="bz-toolbutton" type="button" aria-controls="bz-sidebar" aria-expanded="false" aria-label="{{ _('Menu') }}" title="{{ _('Menu') }}"></button>
+			<a class="brand" href="/">
+				<img class="bz-logo" src="{{ media }}/logo.svg" alt="" width="24" height="24">
+				<span class="bz-hostname">{{ striptags(boardinfo.hostname ?? '?') }}</span>
+			</a>
+			<ul class="bz-modemenu" id="modemenu" style="display:none"></ul>
+			<div id="indicators" class="pull-right"></div>
+			<div id="bz-accent" class="bz-accent" data-accent="{{ accent ?? '' }}"></div>
+		</header>
+
+		<div id="bz-shell">
+			<nav id="bz-sidebar" aria-label="{{ _('Navigation') }}">
+				<ul class="bz-tree" id="topmenu" style="display:none"></ul>
+			</nav>
+			<div id="bz-scrim"></div>
+
+			<main id="bz-main">
+			<div id="maincontent" class="container">
+			{% if (getuid() == 0 && getspnam('root')?.pwdp === ''): %}
+				<div class="alert-message warning">
+					<h4>{{ _('No password set!') }}</h4>
+					<p>{{ _('There is no password set on this router. Please configure a root password to protect the web interface.') }}</p>
+					{% if (dispatcher.lookup("admin/system/admin")): %}
+					  <div class="right"><a class="btn" href="{{ dispatcher.build_url("admin/system/admin") }}">{{ _('Go to password configuration...') }}</a></div>
+					{% endif %}
+				</div>
+			{% endif %}
+
+			{% if (boardinfo.rootfs_type == "initramfs"): %}
+				<div class="alert-message warning">
+					<h4>{{ _('System running in recovery (initramfs) mode.') }}</h4>
+					<p>{{ _('No changes to settings will be stored and are lost after rebooting. This mode should only be used to install a firmware upgrade') }}</p>
+					{% if (dispatcher.lookup("admin/system/flash")): %}
+					  <div class="right"><a class="btn" href="{{ dispatcher.build_url("admin/system/flash") }}">{{ _('Go to firmware upgrade...') }}</a></div>
+					{% endif %}
+				</div>
+			{% endif %}
+
+			<noscript>
+				<div class="alert-message warning">
+					<h4>{{ _('JavaScript required!') }}</h4>
+					<p>{{ _('You must enable JavaScript in your browser or LuCI will not work properly.') }}</p>
+				</div>
+			</noscript>
+
+			<div id="tabmenu" style="display:none"></div>
+		{% endif %}

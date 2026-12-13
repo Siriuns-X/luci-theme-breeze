@@ -1,0 +1,23 @@
+{#
+ LuCI Breeze Theme
+ Based on the LuCI Bootstrap theme footer (openwrt-25.12), Apache-2.0.
+ Modifications Copyright 2026 Siriuns
+ Shows version data only; the one notice text goes through _().
+-#}
+		{% if (!blank_page): %}
+			</div>
+			<footer>
+				<span class="bz-version">
+					<a href="{{ entityencode(version.disturl ?? '#', true) }}" target="_blank" rel="noreferrer">{{ version.distname }} {{ version.distversion }} ({{ version.distrevision }})</a>
+					<a href="https://github.com/openwrt/luci" target="_blank" rel="noreferrer">{{ version.luciname }} ({{ version.luciversion }})</a>
+					{% if (lua_active): %}
+						<span>{{ _('Lua compatibility mode active') }}</span>
+					{% endif %}
+				</span>
+			</footer>
+			</main>
+		</div>
+		<script>L.require('menu-breeze')</script>
+		{% endif %}
+	</body>
+</html>

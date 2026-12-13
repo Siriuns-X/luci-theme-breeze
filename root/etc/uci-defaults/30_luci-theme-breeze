@@ -1,0 +1,22 @@
+#!/bin/sh
+# Register the two Breeze variants; select Breeze Dark on first install.
+
+changed=0
+
+set_opt() {
+	if ! uci -q get "luci.$1" >/dev/null; then
+		uci set "luci.$1=$2"
+		changed=1
+	fi
+}
+
+set_opt themes.BreezeDark /luci-static/breeze-dark
+set_opt themes.BreezeLight /luci-static/breeze-light
+
+if [ "$PKG_UPGRADE" != 1 ] && [ $changed = 1 ]; then
+	uci set luci.main.mediaurlbase=/luci-static/breeze-dark
+fi
+
+[ $changed = 1 ] && uci commit luci
+
+exit 0
