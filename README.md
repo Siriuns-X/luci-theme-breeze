@@ -38,7 +38,7 @@ sudo apt-get install -y build-essential gawk rsync zstd unzip file python3 perl 
 ./build-apk.sh        # -> dist/luci-theme-breeze-<version>.apk
 ```
 
-GitHub Actions runs the same script on pushes to `main`, on pull requests and on manual runs. When you push a tag `v<PKG_VERSION>-r<PKG_RELEASE>` (for example `v1.0.0-r1`), it also publishes a release.
+Releases are built by GitHub Actions with the same script: pushing a tag `v<PKG_VERSION>-r<PKG_RELEASE>` (for example `v1.0.0-r1`) builds the package and publishes it as a release. Please build locally and test the theme on a router before sending changes; CI does not run on pushes or pull requests.
 
 You can also put the package into your own SDK or buildroot (`package/luci-theme-breeze`, with the `luci` feed installed) and build it with `make package/luci-theme-breeze/compile`.
 
