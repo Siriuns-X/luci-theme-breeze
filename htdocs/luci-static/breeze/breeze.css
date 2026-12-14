@@ -1606,6 +1606,30 @@ footer a:hover {
 	margin: 0;
 }
 
+/* LuCI 24.10: named section tables
+ * ------------------------------- */
+
+/* cascade.css follows LuCI 25.12, where form.js renders the section name as a
+   real first cell. LuCI 24.10 only sets data-title and expects the theme to
+   draw that cell with ::before. Draw it only where the real cell is missing,
+   so both versions show the name column exactly once. */
+.cbi-section-table-titles.named[data-title]::before,
+.cbi-section-table-row[data-title]:not(:has(> .cbi-section-table-titles))::before,
+.table:has(.cbi-section-table-titles.named[data-title]) .cbi-section-table-descr.named::before {
+	content: attr(data-title) " ";
+	display: table-cell;
+	padding: 8px 10px;
+	vertical-align: middle;
+	font-weight: 600;
+	border-top: 1px solid var(--bz-separator);
+}
+
+.cbi-section-table-titles.named[data-title]::before {
+	color: var(--bz-text-dim);
+	border-top: none;
+	border-bottom: 1px solid var(--bz-frame);
+}
+
 /* Accent colour picker (header)
  * ------------------------------ */
 
