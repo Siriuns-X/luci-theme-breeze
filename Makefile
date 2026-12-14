@@ -1,6 +1,6 @@
 #
 # LuCI Breeze theme - KDE Plasma Breeze / Breeze Dark look for LuCI
-# Target: OpenWrt 25.12 (apk packages)
+# Target: OpenWrt 25.12 (.apk) and 24.10 (.ipk), same source
 #
 # Copyright 2026 Siriuns
 #
